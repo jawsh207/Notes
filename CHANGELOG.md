@@ -2,6 +2,15 @@
 
 What's new in each release of Notes. The newest is at the top.
 
+## 0.2.3
+
+Syncing
+- When a note is changed on two devices before they sync, Syncthing's copy of the other version no longer shows up as a separate note. The note gets a "Sync conflict" label, and opening it lets you see the other version and keep this one, use the other, or keep both. The version you don't keep goes to the trash.
+- Notes now keep up while the app is closed: reminders added on another device ring, and widgets update a few seconds after a change syncs in on the phone's storage, or within half an hour on other storage.
+- Settings shows when Notes last checked the folder in the background.
+- Opening the app is quicker with a big folder, because only notes that changed are read again.
+- Uses less battery while open when the notes are on the phone's own storage.
+
 ## 0.2.2
 
 Widgets
