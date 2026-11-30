@@ -118,7 +118,7 @@ fun NotebookScreen(
                     )
                 }
             }
-            noteCards(notes, infos, viewModel.store(), order, inGrid, showFolder = false, selection = selection, onOpen = { onOpen(it.id) }, keyPrefix = "in:$name")
+            noteCards(notes, infos, viewModel.store(), order, inGrid, showFolder = false, selection = selection, onOpen = { onOpen(it.id) }, keyPrefix = "in:$name", conflicted = library?.conflicts?.keys.orEmpty())
         }
     }
     if (editing) {

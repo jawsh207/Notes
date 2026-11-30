@@ -65,9 +65,10 @@ It works like Google Keep:
 
 ### Using the same notes on a Linux desktop
 
-The notes folder is laid out the way [Folio](https://flathub.org/apps/com.toolstack.Folio), the
-GNOME notes app, keeps its notes, so the recommended way to use them on the desktop is to sync
-the folder (with Syncthing, say) and point Folio at it:
+The app is made to pair with [Folio](https://flathub.org/apps/com.toolstack.Folio), the GNOME
+notes app, with the folder kept in sync by [Syncthing](https://syncthing.net). Both are
+supported, and both are optional: the app works the same with a folder that's never synced or
+never opened in Folio. Sync the notes folder with Syncthing and point Folio at it:
 
 - **Notebooks** are the folders at the top of the notes folder, one level deep, in both apps.
   Notebooks made in either app show up in the other.
@@ -77,6 +78,15 @@ the folder (with Syncthing, say) and point Folio at it:
   the trash location to the notes folder too, so they share one trash.
 - Folio doesn't read front matter, so a note's pin, colour or reminder show there as a
   few lines of text at the top. Leave them be and they keep working here.
+- **Syncthing conflicts:** when a note is changed on both devices before they sync, Syncthing
+  keeps both, saving the other version as `Note.sync-conflict-<date>-<time>-<device>.md`. Folio
+  shows that as a separate note; here it's shown on the note it belongs to instead (marked
+  "Sync conflict" in the lists), with a card to look at the other version and keep this one,
+  use the other, or keep both. The version not kept goes to the trash, so nothing is lost, and
+  once that syncs the copy is gone from Folio too.
+- Syncthing's own files (`.stfolder`, `.stversions`, and the hidden temporary files it writes
+  while syncing) are skipped. Syncthing copies each file's date from the other device, so
+  sorting by date follows that device's clock.
 
 ### What's in the files
 

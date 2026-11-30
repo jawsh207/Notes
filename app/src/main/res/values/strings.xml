@@ -56,6 +56,20 @@
     <string name="conflict_message">This note changed on another device while you were editing it.</string>
     <string name="keep_mine">Keep mine</string>
     <string name="use_theirs">Use theirs</string>
+    <string name="sync_conflict_message">This note was changed on two devices before they synced. Syncthing kept the other version too, from <xliff:g id="time" example="Today, 2:15 AM">%1$s</xliff:g>.</string>
+    <string name="sync_conflict_message_undated">This note was changed on two devices before they synced. Syncthing kept the other version too.</string>
+    <plurals name="sync_conflict_more">
+        <item quantity="one">And <xliff:g id="count" example="1">%1$d</xliff:g> older version after this one.</item>
+        <item quantity="other">And <xliff:g id="count" example="2">%1$d</xliff:g> older versions after this one.</item>
+    </plurals>
+    <string name="sync_conflict_show">Show it</string>
+    <string name="sync_conflict_hide">Hide it</string>
+    <string name="sync_conflict_keep_both">Keep both</string>
+    <string name="sync_conflict_use_other">Use the other</string>
+    <string name="sync_conflict_keep_this">Keep this</string>
+    <!-- The title the other version of a Syncthing conflict gets when both are kept. -->
+    <string name="conflict_copy_title"><xliff:g id="title" example="Shopping">%1$s</xliff:g> (other version)</string>
+    <string name="sync_conflict_chip">Sync conflict</string>
     <string name="gone_message">This note\'s file was deleted, moved or renamed somewhere else.</string>
     <string name="save_as_new">Save as new note</string>
     <string name="note_missing_title">Note not found</string>

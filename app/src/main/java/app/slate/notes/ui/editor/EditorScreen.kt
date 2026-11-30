@@ -110,6 +110,11 @@ import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.automirrored.outlined.DriveFileMove
 import app.slate.notes.data.toggleTask
 import app.slate.notes.ui.NotesViewModel
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.res.pluralStringResource
+import app.slate.notes.data.Note
+import app.slate.notes.data.syncConflictOf
+import app.slate.notes.ui.ConflictChoice
 import app.slate.notes.ui.components.Chip
 import app.slate.notes.ui.components.ColorSheet
 import app.slate.notes.ui.components.EmptyState
@@ -452,6 +457,14 @@ private fun NoteBody(
             }
         }
         Column(Modifier.padding(horizontal = 24.dp)) {
+            val conflicts by viewModel.conflicts.collectAsStateWithLifecycle()
+            val copies = conflicts[session.note.id].orEmpty()
+            SyncConflictBanner(
+                copy = copies.firstOrNull(),
+                more = (copies.size - 1).coerceAtLeast(0),
+                readText = viewModel::readText,
+                onSettle = viewModel::settleConflict,
+            )
             Banner(
                 visible = session.conflict != null,
                 icon = Icons.Outlined.CloudSync,
@@ -596,6 +609,84 @@ private fun StatusPill(visible: Boolean, text: String, emphasized: Boolean) {
 }
 
 /** A card across the top of the note for something that needs a choice, sliding open and shut. */
+/**
+ * The card for a Syncthing conflict copy of this note ([copy], the newest, with [more] older
+ * ones after it). It says when the other version was kept, shows it on request ([readText]), and
+ * offers to keep this version, use the other, or keep both ([onSettle]).
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun SyncConflictBanner(
+    copy: Note?,
+    more: Int,
+    readText: suspend (Note) -> String?,
+    onSettle: (Note, ConflictChoice) -> Unit,
+) {
+    val scheme = MaterialTheme.colorScheme
+    // The last copy stays drawn while the card folds away after it's settled.
+    val last = remember { arrayOfNulls<Note>(1) }
+    if (copy != null) last[0] = copy
+    AnimatedVisibility(
+        visible = copy != null,
+        enter = expandVertically(spring(Spring.DampingRatioLowBouncy, Spring.StiffnessMediumLow)) + fadeIn(),
+        exit = shrinkVertically() + fadeOut(),
+    ) {
+        val shown = copy ?: last[0] ?: return@AnimatedVisibility
+        var open by rememberSaveable(shown.id) { mutableStateOf(false) }
+        var other by remember(shown.id) { mutableStateOf<String?>(null) }
+        LaunchedEffect(shown.id, open) { if (open && other == null) other = readText(shown) }
+        val at = syncConflictOf(shown.name)?.at
+        Surface(
+            color = scheme.tertiaryContainer,
+            contentColor = scheme.onTertiaryContainer,
+            shape = RoundedCornerShape(24.dp),
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+        ) {
+            Column(Modifier.padding(start = 20.dp, end = 12.dp, top = 16.dp, bottom = 8.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Outlined.CloudSync, null, Modifier.size(20.dp))
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            if (at != null) stringResource(R.string.sync_conflict_message, reminderLabel(at)) else stringResource(R.string.sync_conflict_message_undated),
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                        if (more > 0) {
+                            Text(
+                                pluralStringResource(R.plurals.sync_conflict_more, more, more),
+                                style = MaterialTheme.typography.bodySmall,
+                            )
+                        }
+                    }
+                }
+                AnimatedVisibility(open) {
+                    Surface(
+                        color = scheme.surface,
+                        contentColor = scheme.onSurface,
+                        shape = RoundedCornerShape(16.dp),
+                        modifier = Modifier.fillMaxWidth().padding(top = 12.dp, end = 8.dp),
+                    ) {
+                        Box(Modifier.heightIn(max = 280.dp).verticalScroll(rememberScrollState()).padding(12.dp)) {
+                            Text(
+                                other ?: stringResource(R.string.loading),
+                                style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
+                            )
+                        }
+                    }
+                }
+                FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                    TextButton(onClick = { open = !open }) {
+                        Text(stringResource(if (open) R.string.sync_conflict_hide else R.string.sync_conflict_show))
+                    }
+                    TextButton(onClick = { onSettle(shown, ConflictChoice.KeepBoth) }) { Text(stringResource(R.string.sync_conflict_keep_both)) }
+                    TextButton(onClick = { onSettle(shown, ConflictChoice.UseOther) }) { Text(stringResource(R.string.sync_conflict_use_other)) }
+                    TextButton(onClick = { onSettle(shown, ConflictChoice.KeepThis) }) { Text(stringResource(R.string.sync_conflict_keep_this)) }
+                }
+            }
+        }
+    }
+}
+
 @Composable
 private fun Banner(
     visible: Boolean,

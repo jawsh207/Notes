@@ -89,7 +89,8 @@ fun NoteGrid(
  * Adds [notes] as cards: pinned ones first under "Pinned", then the rest under "Others" (no
  * headings when nothing is pinned, or when [pinSections] is off). Cards slide into place when
  * the order changes. Tapping opens a note, or picks it while [selection] is active. The notes
- * are sorted by [order] unless they come [presorted].
+ * are sorted by [order] unless they come [presorted]. Notes in [conflicted] have a Syncthing
+ * conflict copy waiting, and say so.
  */
 fun LazyStaggeredGridScope.noteCards(
     notes: List<Note>,
@@ -103,6 +104,7 @@ fun LazyStaggeredGridScope.noteCards(
     keyPrefix: String = "",
     pinSections: Boolean = true,
     presorted: Boolean = false,
+    conflicted: Set<String> = emptySet(),
 ) {
     // Each note may appear only once: the grid stops the app if two cards share a key.
     val unique = notes.distinctBy { it.id }
@@ -127,6 +129,7 @@ fun LazyStaggeredGridScope.noteCards(
                 onClick = { if (selection.active) selection.toggle(note.id) else onOpen(note) },
                 onLongClick = { selection.toggle(note.id) },
                 modifier = Modifier.animateItem(),
+                conflicted = note.id in conflicted,
             )
         }
     }

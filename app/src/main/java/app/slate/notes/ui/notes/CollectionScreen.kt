@@ -92,6 +92,7 @@ fun CollectionScreen(
                 noteCards(
                     notes, infos, viewModel.store(), order, inGrid, showFolder = true, selection = selection,
                     onOpen = { onOpen(it.id) }, keyPrefix = "collection", pinSections = pinSections && sort == null, presorted = sort != null,
+                    conflicted = library?.conflicts?.keys.orEmpty(),
                 )
             }
         }

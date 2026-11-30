@@ -91,6 +91,23 @@ whether to keep your version or use theirs, and nothing is saved until you choos
 disappears (deleted, or renamed or moved elsewhere), a card offers to save what's on screen as
 a new note.
 
+## Syncthing conflict copies
+
+When a note is changed on two devices before they sync, Syncthing keeps one version under the
+note's name and saves the other beside it as `Name.sync-conflict-<date>-<time>-<device>.md`.
+The app doesn't list that copy as a note of its own. Instead:
+
+- The note it belongs to shows a **Sync conflict** chip in the lists.
+- Opening the note shows a card saying when Syncthing kept the other version (and how many
+  older ones wait after it), with **Show it** to read the other version in full, and three
+  choices: **Keep this** (the other version goes to the trash), **Use the other** (the note's
+  text, front matter included, becomes the other version, and the copy goes to the trash), or
+  **Keep both** (the copy is renamed "Name (other version)" and becomes an ordinary note).
+- Using the trash means a wrong choice can be undone, and the copy disappears from Folio and the
+  other devices once the change syncs.
+- A copy whose note is gone (deleted on one device, changed on the other) has nothing to belong
+  with, so it's listed as a note of its own.
+
 ## Widgets and shortcuts
 
 Widgets are drawn by the home screen, not the app, so each one reads the folder itself, the same
@@ -235,6 +252,9 @@ back to Unsorted.
 | Telling Android about each kind of widget | `widgets/WidgetReceivers.kt` |
 | The background check: on a reported change and every half hour, reading changed notes, setting alarms, refreshing widgets | `background/FolderCheck.kt` |
 | The note cache: its format, and keeping it on disk | `data/NoteCache.kt`, `data/NoteCacheFile.kt` |
+| Recognising Syncthing's conflict copies and setting them aside by the note they belong with | `data/Conflicts.kt` |
+| The conflict card in a note, and the Sync conflict chip on cards | `ui/editor/EditorScreen.kt`, `ui/components/NoteCard.kt` |
+| Settling a conflict: keep this, use the other, keep both | `ui/NotesViewModel.kt` |
 | A widget's note: following renames and moves, the lines a note widget shows, ticking one item in the file, the reminders the widget lists | `data/Widgets.kt` |
 | The widget previews in the widget picker, with their colours | `app/src/main/res/layout/widget_preview_*.xml`, `app/src/main/res/values/widget_preview_colors.xml` |
 | The long-press shortcuts, and each widget's size and description in the widget picker | `app/src/main/res/xml/shortcuts.xml`, `app/src/main/res/xml/widget_*.xml` |

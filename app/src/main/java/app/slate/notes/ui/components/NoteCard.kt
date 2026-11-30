@@ -27,6 +27,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Alarm
+import androidx.compose.material.icons.outlined.CloudSync
 import androidx.compose.material.icons.outlined.CheckBox
 import androidx.compose.material.icons.outlined.CheckBoxOutlineBlank
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
@@ -44,6 +45,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
@@ -77,6 +79,7 @@ fun NoteCard(
     onLongClick: () -> Unit,
     modifier: Modifier = Modifier,
     excerpt: String? = null,
+    conflicted: Boolean = false,
 ) {
     val scheme = MaterialTheme.colorScheme
     val interaction = remember { MutableInteractionSource() }
@@ -132,6 +135,7 @@ fun NoteCard(
                     !info?.preview.isNullOrBlank() -> BodyText(info!!.preview, maxLines = if (inGrid) 10 else 3)
                 }
                 val chips = mutableListOf<Pair<ImageVector?, String>>()
+                if (conflicted) chips += Icons.Outlined.CloudSync to stringResource(R.string.sync_conflict_chip)
                 meta?.reminder?.let { chips += Icons.Outlined.Alarm to reminderLabel(it) }
                 if (showFolder && note.notebook.isNotEmpty()) chips += Icons.AutoMirrored.Outlined.MenuBook to note.notebook
                 if (chips.isNotEmpty()) {

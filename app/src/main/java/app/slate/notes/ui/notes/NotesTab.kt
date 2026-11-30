@@ -105,6 +105,7 @@ fun NotesTab(
                 noteCards(
                     notes, infos, viewModel.store(), order, inGrid, showFolder = notebook == null, selection = selection,
                     onOpen = { onOpen(it.id) }, keyPrefix = if (listsOnly) "lists" else "all",
+                    conflicted = library?.conflicts?.keys.orEmpty(),
                 )
             }
         }

@@ -47,6 +47,8 @@ data class Library(
     val trash: List<Note> = emptyList(),
     /** The trash folder's document id, once it exists. */
     val trashId: String? = null,
+    /** Syncthing's conflict copies, left out of [notes], by the id of the note each belongs with (newest first). */
+    val conflicts: Map<String, List<Note>> = emptyMap(),
 ) {
     /** The notebooks: folders at the top of the notes folder, as Folio shows them. */
     val notebooks: List<Folder> get() = folders.filter { it.parentPath.isEmpty() && isNotebookFolder(it.name) }

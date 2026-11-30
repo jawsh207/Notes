@@ -380,6 +380,18 @@ class NoteSession(
         scheduleSave(immediately = true)
     }
 
+    /**
+     * Replaces the whole note, front matter included, with [whole] and saves it: what using the
+     * other version of a Syncthing conflict does.
+     */
+    fun takeVersion(whole: String) {
+        if (text == null) return
+        conflict = null
+        show(whole, keepCursor = false)
+        reloads++
+        scheduleSave(immediately = true)
+    }
+
     /** Resolves a conflict by showing the file's newer text and dropping the edits made here. */
     fun useTheirs() {
         val theirs = conflict ?: return

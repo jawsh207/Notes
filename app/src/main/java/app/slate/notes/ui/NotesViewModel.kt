@@ -6,10 +6,13 @@ import android.net.Uri
 import android.webkit.MimeTypeMap
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import app.slate.notes.R
 import app.slate.notes.background.FolderCheck
 import app.slate.notes.data.ATTACHMENTS
 import app.slate.notes.data.CachedNote
 import app.slate.notes.data.cleanNotebookName
+import app.slate.notes.data.syncConflictOf
+import app.slate.notes.data.titleFromFileName
 import app.slate.notes.data.DEFAULT_NOTEBOOK
 import app.slate.notes.data.Library
 import app.slate.notes.data.Note
@@ -82,11 +85,23 @@ enum class UndoKind {
 /** Something just done that the Undo bar offers to take back. [title] is set when it was one note. */
 class UndoAction(val kind: UndoKind, val count: Int, val title: String?, val undo: () -> Unit)
 
+/** How a Syncthing conflict copy is settled. */
+enum class ConflictChoice {
+    /** Keep the note as it is; the other version goes to the trash. */
+    KeepThis,
+
+    /** Replace the note's text with the other version, which then goes to the trash. */
+    UseOther,
+
+    /** Keep both: the other version becomes a note of its own beside this one. */
+    KeepBoth,
+}
+
 /**
  * The app's state: the notes folder, what's in it, and the open note.
  *
- * The folder is looked at again whenever the phone says something in it changed, and every few
- * seconds while the app is on screen (not every storage provider says), so notes edited on
+ * The folder is looked at again whenever the phone says something in it changed, and every so
+ * often while the app is on screen (not every storage provider says), so notes edited on
  * another device and synced into the folder show up by themselves. Texts are read once and then
  * again only when a file's date or size changes; what the lists need from each (pin, colour,
  * preview, checklist, picture) is worked out then.
@@ -107,6 +122,10 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
 
     /** Everything in the notes folder; null until the first look. */
     val library: StateFlow<Library?> = _library.asStateFlow()
+
+    /** Syncthing's conflict copies, by the id of the note each belongs with (newest first). */
+    val conflicts: StateFlow<Map<String, List<Note>>> =
+        _library.map { it?.conflicts.orEmpty() }.distinctUntilChanged().stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
     private val _infos = MutableStateFlow<Map<String, NoteInfo>>(emptyMap())
 
@@ -411,6 +430,46 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
                 // Leaving the app: the cache is written now, in case Android closes it.
                 cacheSave?.cancel()
                 saveCache()
+            }
+        }
+    }
+
+    /** The whole text of [note] as it is in the folder, or null if it can't be read (for a conflict copy's card). */
+    suspend fun readText(note: Note): String? {
+        val opened = store ?: return null
+        return runCatching { withContext(Dispatchers.IO) { opened.read(note.id) } }.getOrNull()
+    }
+
+    /**
+     * Settles the Syncthing conflict copy [copy] of the open note as [choice] says. Its file goes
+     * to the trash (so nothing is lost) or, to keep both, is renamed into a note of its own;
+     * either way Folio and other devices stop seeing a conflict once this syncs.
+     */
+    fun settleConflict(copy: Note, choice: ConflictChoice) {
+        val opened = store ?: return
+        viewModelScope.launch {
+            val original = _library.value?.conflicts?.entries?.firstOrNull { (_, copies) -> copies.any { it.id == copy.id } }?.key
+            _library.value = _library.value?.let { library ->
+                library.copy(conflicts = library.conflicts.mapValues { (_, copies) -> copies.filter { it.id != copy.id } }.filterValues { it.isNotEmpty() })
+            }
+            when (choice) {
+                ConflictChoice.KeepThis -> trash(listOf(copy))
+                ConflictChoice.UseOther -> {
+                    val text = readText(copy) ?: return@launch poke()
+                    val session = _session.value?.takeIf { it.note.id == original || it.openedAs == original }
+                    if (session != null) {
+                        session.takeVersion(text)
+                        session.save()
+                    } else if (original != null) {
+                        runCatching { withContext(Dispatchers.IO) { opened.write(original, text) } }
+                    }
+                    trash(listOf(copy))
+                }
+                ConflictChoice.KeepBoth -> {
+                    val title = syncConflictOf(copy.name)?.original?.let(::titleFromFileName) ?: copy.title
+                    runCatching { withContext(Dispatchers.IO) { opened.rename(copy, app.getString(R.string.conflict_copy_title, title)) } }
+                    poke()
+                }
             }
         }
     }

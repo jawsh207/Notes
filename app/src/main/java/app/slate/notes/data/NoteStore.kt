@@ -40,8 +40,9 @@ class NoteStore(context: Context, private val tree: Uri) {
     private fun childrenUri(id: String): Uri = DocumentsContract.buildChildDocumentsUriUsingTree(tree, id)
 
     /**
-     * Looks through the whole folder, sub-folders included (but not hidden ones such as .git
-     * or .obsidian), and lists every note. Throws SecurityException if access was taken away.
+     * Looks through the whole folder, sub-folders included (but not hidden ones such as .git,
+     * .obsidian or Syncthing's .stversions), and lists every note, with Syncthing's conflict
+     * copies set aside by the note they belong with. Throws SecurityException if access was taken away.
      */
     fun scan(): Library {
         val notes = mutableListOf<Note>()
@@ -71,7 +72,9 @@ class NoteStore(context: Context, private val tree: Uri) {
         val trash = trashId?.let { id ->
             listNotes(id, "") + children(id).filter { it.isFolder }.flatMap { listNotes(it.id, it.name) }
         }.orEmpty()
-        return Library(rootName(), rootId, notes, folders, trash, trashId)
+        // Syncthing's conflict copies are shown on their note rather than as notes of their own.
+        val (listed, conflicts) = splitConflicts(notes)
+        return Library(rootName(), rootId, listed, folders, trash, trashId, conflicts)
     }
 
     /** The notes directly inside the folder [parentId] (at [path]), sub-folders left out. */

@@ -18,6 +18,18 @@ messages, release notes or pull requests.
 - Never change a note's text behind the user's back. The app reads and writes files exactly as
   they are; formatting is only ever drawn, not saved.
 
+## Folio and Syncthing
+
+The app is made to pair with [Folio](https://flathub.org/apps/com.toolstack.Folio) on desktop
+Linux, with the notes folder kept in sync by Syncthing. Both are officially supported and both
+are optional:
+
+- Every change has to keep working with Folio reading and writing the same folder (its notebook
+  folders, `.config/color` and `.trash` layout) and with Syncthing syncing it (its hidden files,
+  conflict copies, and file dates copied from the other device).
+- Nothing may need either one. The app must work just as well with a folder that's never synced,
+  synced some other way, or not opened in Folio.
+
 ## Documentation
 
 Describing the code is part of every change, not a follow-up:
@@ -38,7 +50,7 @@ Describing the code is part of every change, not a follow-up:
 ## Tests
 
 Logic that doesn't need a phone (Markdown, front matter, checklists, pictures, file names, sorting,
-search, reminders, sync decisions) has
+search, reminders, sync decisions, Syncthing conflict copies, the note cache) has
 unit tests in `app/src/test`. When you add or change such logic, add or update its tests. Keep
 that logic in plain functions outside the screens so it can be tested. CI runs the tests on
 every build and stops on a failure; run them locally with `./gradlew :app:testDebugUnitTest`.
