@@ -2,6 +2,11 @@
 
 What's new in each release of Notes. The newest is at the top.
 
+## 0.2.2
+
+Widgets
+- The widget picker now shows a preview of each widget, in your wallpaper colours.
+
 ## 0.2.1
 
 Widgets
