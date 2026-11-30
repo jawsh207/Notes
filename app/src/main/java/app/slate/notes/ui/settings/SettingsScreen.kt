@@ -14,6 +14,7 @@ import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.material.icons.outlined.FontDownload
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Sync
 import androidx.compose.material.icons.outlined.TextFields
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -36,10 +37,15 @@ import app.slate.notes.ui.components.BackTopBar
 import app.slate.notes.ui.components.ListRow
 import app.slate.notes.ui.components.SectionHeader
 import app.slate.notes.ui.components.SEGMENT_GAP
+import app.slate.notes.ui.components.reminderLabel
 import app.slate.notes.ui.components.segmentShape
+import java.time.Instant
+import java.time.LocalDateTime
+import java.time.ZoneId
 
 /**
- * Settings, in grouped cards: the notes folder, how lists are sorted, how notes open, the
+ * Settings, in grouped cards: the notes folder (and when the background check last looked at
+ * it), how lists are sorted, how notes open, the
  * editor font, grid or list, and where ticked checklist items go.
  */
 @Composable
@@ -50,6 +56,7 @@ fun SettingsScreen(viewModel: NotesViewModel, onBack: () -> Unit) {
     val monospace by viewModel.monospace.collectAsStateWithLifecycle()
     val grid by viewModel.grid.collectAsStateWithLifecycle()
     val tickedToBottom by viewModel.tickedToBottom.collectAsStateWithLifecycle()
+    val lastCheck by viewModel.lastBackgroundCheck.collectAsStateWithLifecycle()
     val pickFolder = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
         if (uri != null) viewModel.chooseFolder(uri)
     }
@@ -66,8 +73,23 @@ fun SettingsScreen(viewModel: NotesViewModel, onBack: () -> Unit) {
                     icon = Icons.Outlined.FolderOpen,
                     title = library?.rootName ?: stringResource(R.string.loading),
                     summary = stringResource(R.string.settings_folder_summary),
-                    shape = segmentShape(0, 1),
+                    shape = segmentShape(0, 2),
                     onClick = { pickFolder.launch(null) },
+                    modifier = Modifier.padding(horizontal = 16.dp),
+                )
+            }
+            item {
+                val check = lastCheck
+                ListRow(
+                    icon = Icons.Outlined.Sync,
+                    title = stringResource(R.string.settings_background_title),
+                    summary = if (check == null) {
+                        stringResource(R.string.settings_background_never)
+                    } else {
+                        val time = reminderLabel(LocalDateTime.ofInstant(Instant.ofEpochMilli(check.first), ZoneId.systemDefault()))
+                        stringResource(if (check.second) R.string.settings_background_change else R.string.settings_background_timer, time)
+                    },
+                    shape = segmentShape(1, 2),
                     modifier = Modifier.padding(horizontal = 16.dp),
                 )
             }

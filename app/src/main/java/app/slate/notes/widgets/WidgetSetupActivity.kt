@@ -95,7 +95,6 @@ class WidgetSetupActivity : ComponentActivity() {
                 val glanceId = GlanceAppWidgetManager(this@WidgetSetupActivity).getGlanceIdBy(widgetId)
                 Widgets.refresh(this@WidgetSetupActivity, if (listsOnly) ChecklistWidget() else NoteWidget(), glanceId)
             }
-            WidgetRefreshWorker.start(this@WidgetSetupActivity)
             setResult(RESULT_OK, Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId))
             finish()
         }

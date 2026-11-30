@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStoreFile
@@ -133,6 +134,22 @@ class Settings(context: Context) {
         }
     }
 
+    /**
+     * When the background check last looked at the folder, and whether a change the phone
+     * reported started it (rather than the half-hourly timer); null if it hasn't run yet.
+     */
+    val lastBackgroundCheck: Flow<Pair<Long, Boolean>?> = store.data.map { prefs ->
+        prefs[LAST_CHECK]?.let { it to (prefs[LAST_CHECK_BY_CHANGE] ?: false) }
+    }
+
+    /** Records a background check at [at], started by a reported change when [byChange]. */
+    suspend fun setLastBackgroundCheck(at: Long, byChange: Boolean) {
+        store.edit {
+            it[LAST_CHECK] = at
+            it[LAST_CHECK_BY_CHANGE] = byChange
+        }
+    }
+
     private companion object {
         val FOLDER = stringPreferencesKey("folder")
         val SORT = stringPreferencesKey("sort")
@@ -144,5 +161,7 @@ class Settings(context: Context) {
         val TRASH_LOG = stringSetPreferencesKey("trash_log")
         val REMINDERS = stringSetPreferencesKey("reminders")
         val WIDGET_NOTES = stringSetPreferencesKey("widget_notes")
+        val LAST_CHECK = longPreferencesKey("last_background_check")
+        val LAST_CHECK_BY_CHANGE = booleanPreferencesKey("last_background_check_by_change")
     }
 }

@@ -16,7 +16,12 @@ the app access to the one folder you choose, and the app keeps that access acros
 If the folder is moved or the access is taken away, the app asks you to pick it again.
 
 The app keeps only a small settings file for itself: which folder, display choices, which
-reminder alarms it has set, and when it put notes in the trash.
+reminder alarms it has set, which note each widget shows, and when it put notes in the trash.
+It also keeps a cache: a copy of each note's text as last read, with the file's date and size
+then, in the app's own storage (not backed up). When a file's date and size haven't changed, the
+copy is used instead of reading the file again, so opening the app or checking in the background
+reads only the notes that changed. The cache is deleted when you stop using a folder, and any
+copy that doesn't match its file is simply ignored.
 
 ## Notebooks, and working with Folio
 
@@ -55,15 +60,30 @@ A note's file has up to three parts, top to bottom:
 ## Keeping up with changes
 
 Notes edited elsewhere (another device syncing into the folder, or another app) show up on
-their own, in three ways:
+their own. While the app is running:
 
 - **Straight away**, on the phone's own storage: Android tells anyone with a folder's listing
   open when a file in it is added, removed or saved. The app keeps a listing of each folder open
-  and looks again as soon as it hears.
-- **Every few seconds** while the app is on screen, because other storage providers (an SD card
-  app, a cloud drive app) may not say. Only the file list is checked; a note's text is read again
-  only if its date or size changed.
+  (up to 64) and looks again as soon as it hears.
+- **Every so often** while the app is on screen: every half minute on the phone's own storage,
+  as a safety net, and every 4 seconds on other storage providers (a cloud drive app, say),
+  which may not say when something changes. Only the file list is checked; a note's text is
+  read again only if its date or size changed.
 - **The open note** is checked every second and a half.
+
+While the app is closed, the **background check** (run by Android's WorkManager) looks at the
+folder:
+
+- **When the phone reports a change**, on the phone's own storage. Android's media store indexes
+  every file written there, Syncthing's included, and says when its index changes. A job waits
+  for that, runs about 5 seconds after the changes settle (30 seconds at most), and then waits
+  again. It isn't told which file changed, and other apps' photos and downloads count too, so
+  each run lists the folder; only notes whose file changed are read.
+- **Every half hour**, on any storage, as a fallback.
+
+Each background check reads the notes that changed (using the cache for the rest), sets or
+cancels reminder alarms to match, and refreshes widgets. Settings shows when it last ran and
+whether a reported change or the half-hourly timer started it.
 
 When the open note's file changes: if you have no unsaved typing, the new text replaces what's
 on screen (an "Updated" label springs in at the top). If you were typing at the time, a card asks
@@ -84,7 +104,7 @@ way the app does:
 - **Note** shows one note in its colour, with headings in bold and list marks and tick boxes as
   plain characters, since widgets can't draw formatted text. It scrolls when it's long.
 - **Reminders** lists the next reminders, soonest first. It reads the list of alarms the app
-  keeps, so it shows what the app found the last time it read the folder.
+  keeps, which the app and the background check keep up to date.
 - **New note** has two buttons, New note and New list, which open the app on a fresh note or list
   in Unsorted. Small, they're icons only.
 
@@ -99,10 +119,9 @@ renames its notebook, or the trash puts it back. A note deleted, or renamed on a
 can't be followed: the widget says so and offers to pick another.
 
 Widgets are refreshed a second after the app sees any change in the folder (including its own
-saves), right after a tick in a widget, and every half hour in the background while a widget that
-reads the folder is on the home screen. The background refresh is how notes synced in while the
-app is closed reach the widgets, and how "Today" becomes "Tomorrow" overnight; it stops when the
-last such widget is removed.
+saves), right after a tick in a widget, and by the background check (see Keeping up with
+changes) while the app is closed. The half-hourly check also refreshes them, which is how
+"Today" becomes "Tomorrow" overnight.
 
 A long press on the app icon offers **New note** and **New list**, which do the same as the
 widget's buttons. Test builds have their own copy of the shortcut list, because a shortcut has
@@ -170,7 +189,8 @@ the ticked items. Show and Hide tick boxes turn a note into a checklist and back
 whole note screen, in light and dark versions.
 
 **Reminders.** A reminder is a time in the note's front matter. The app sets an Android alarm
-for every future reminder it finds when it reads the folder, cancels alarms for reminders that
+for every future reminder it finds when it reads the folder (or the background check does, while
+the app is closed), cancels alarms for reminders that
 are gone, and sets them again after the phone restarts. When one goes off, a notification
 shows the note's title; tapping it opens the note.
 
@@ -212,8 +232,9 @@ back to Unsorted.
 | Opening a note from a reminder notification or widget; New note and New list from a shortcut or widget | `MainActivity.kt` |
 | Which note each widget shows, reading it, following it when the app renames or moves it, refreshing widgets, and the taps that open the app | `widgets/Widgets.kt` |
 | The widgets' shared look: panel, title row, messages | `widgets/WidgetParts.kt` |
-| Telling Android about each kind of widget; starting and stopping the background refresh | `widgets/WidgetReceivers.kt` |
-| The half-hourly background refresh of widgets | `widgets/WidgetRefreshWorker.kt` |
+| Telling Android about each kind of widget | `widgets/WidgetReceivers.kt` |
+| The background check: on a reported change and every half hour, reading changed notes, setting alarms, refreshing widgets | `background/FolderCheck.kt` |
+| The note cache: its format, and keeping it on disk | `data/NoteCache.kt`, `data/NoteCacheFile.kt` |
 | A widget's note: following renames and moves, the lines a note widget shows, ticking one item in the file, the reminders the widget lists | `data/Widgets.kt` |
 | The widget previews in the widget picker, with their colours | `app/src/main/res/layout/widget_preview_*.xml`, `app/src/main/res/values/widget_preview_colors.xml` |
 | The long-press shortcuts, and each widget's size and description in the widget picker | `app/src/main/res/xml/shortcuts.xml`, `app/src/main/res/xml/widget_*.xml` |

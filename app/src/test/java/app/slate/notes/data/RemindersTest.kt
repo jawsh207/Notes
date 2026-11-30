@@ -47,4 +47,19 @@ class RemindersTest {
         assertFalse(trashExpired(0, 7 * day))
         assertTrue(trashExpired(0, 7 * day + 1))
     }
+
+    @Test
+    fun alarmsForNotesWithReminders() {
+        val zone = java.time.ZoneOffset.UTC
+        val a = Note("a", "Dentist.md", "p", "Unsorted", 0, 0)
+        val b = Note("b", "Plain.md", "p", "Unsorted", 0, 0)
+        val infos = mapOf(
+            "a" to noteInfoOf("---\nreminder: 2026-12-01T09:00\n---\nBring card", "Dentist"),
+            "b" to noteInfoOf("No reminder here", "Plain"),
+        )
+        assertEquals(
+            listOf(ScheduledReminder("a", java.time.LocalDateTime.of(2026, 12, 1, 9, 0).toInstant(zone).toEpochMilli(), "Dentist")),
+            remindersOf(listOf(a, b), infos, zone),
+        )
+    }
 }

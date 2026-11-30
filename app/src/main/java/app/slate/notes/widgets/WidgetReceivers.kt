@@ -1,42 +1,25 @@
 package app.slate.notes.widgets
 
-import android.appwidget.AppWidgetManager
-import android.content.Context
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
 
 // The receivers Android talks to about each kind of widget: it names them in the widget picker
 // (see AndroidManifest.xml and res/xml/widget_*.xml) and tells them when widgets are placed,
-// updated and removed. Glance does the drawing; these only say which widget is which.
-
-/**
- * A receiver for a widget that reads the folder. Placing one (or the phone restarting) makes
- * sure the background refresh is running; removing the last one of every kind stops it.
- */
-abstract class FolderWidgetReceiver : GlanceAppWidgetReceiver() {
-    override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
-        super.onUpdate(context, appWidgetManager, appWidgetIds)
-        WidgetRefreshWorker.start(context)
-    }
-
-    override fun onDisabled(context: Context) {
-        super.onDisabled(context)
-        WidgetRefreshWorker.stopIfUnused(context)
-    }
-}
+// updated and removed. Glance does the drawing; these only say which widget is which. Keeping
+// widgets up to date while the app is closed is the background check's job (background/FolderCheck.kt).
 
 /** The note widget's receiver. */
-class NoteWidgetReceiver : FolderWidgetReceiver() {
+class NoteWidgetReceiver : GlanceAppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = NoteWidget()
 }
 
 /** The list widget's receiver. */
-class ChecklistWidgetReceiver : FolderWidgetReceiver() {
+class ChecklistWidgetReceiver : GlanceAppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = ChecklistWidget()
 }
 
 /** The reminders widget's receiver. */
-class RemindersWidgetReceiver : FolderWidgetReceiver() {
+class RemindersWidgetReceiver : GlanceAppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = RemindersWidget()
 }
 

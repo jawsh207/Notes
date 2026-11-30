@@ -6,40 +6,39 @@ import android.net.Uri
 import android.webkit.MimeTypeMap
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import app.slate.notes.data.Library
-import app.slate.notes.data.cleanNotebookName
+import app.slate.notes.background.FolderCheck
 import app.slate.notes.data.ATTACHMENTS
+import app.slate.notes.data.CachedNote
+import app.slate.notes.data.cleanNotebookName
 import app.slate.notes.data.DEFAULT_NOTEBOOK
+import app.slate.notes.data.Library
 import app.slate.notes.data.Note
+import app.slate.notes.data.NoteCacheFile
 import app.slate.notes.data.NoteInfo
+import app.slate.notes.data.noteInfoOf
 import app.slate.notes.data.NoteMeta
 import app.slate.notes.data.NoteStore
-import app.slate.notes.data.ScheduledReminder
+import app.slate.notes.data.readMeta
+import app.slate.notes.data.remindersOf
 import app.slate.notes.data.Settings
 import app.slate.notes.data.SortOrder
+import app.slate.notes.data.splitFrontMatter
 import app.slate.notes.data.TrashEntry
+import app.slate.notes.data.trashExpired
 import app.slate.notes.data.UNTITLED
 import app.slate.notes.data.WELCOME_TEXT
 import app.slate.notes.data.WELCOME_TITLE
-import app.slate.notes.data.noteInfoOf
-import app.slate.notes.data.readMeta
-import app.slate.notes.data.splitFrontMatter
-import app.slate.notes.data.trashExpired
 import app.slate.notes.data.writeMeta
 import app.slate.notes.reminders.ReminderAlarms
 import app.slate.notes.ui.editor.NoteSession
 import app.slate.notes.widgets.Widgets
 import java.text.Collator
 import java.time.ZoneId
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
+import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.conflate
@@ -48,9 +47,15 @@ import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -108,6 +113,10 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
     /** What each note's text says, by note id. Fills in shortly after the list appears. */
     val infos: StateFlow<Map<String, NoteInfo>> = _infos.asStateFlow()
 
+    /** When the background check last looked at the folder, and whether a reported change started it; null if it hasn't yet. */
+    val lastBackgroundCheck: StateFlow<Pair<Long, Boolean>?> =
+        settings.lastBackgroundCheck.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
     /** How lists are sorted. */
     val sortOrder: StateFlow<SortOrder> = settings.sortOrder.stateIn(viewModelScope, SharingStarted.Eagerly, SortOrder.Modified)
 
@@ -161,8 +170,13 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
     private var store: NoteStore? = null
     private val foreground = MutableStateFlow(false)
     private val pokes = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
-    // What each note's info was worked out from, so unchanged files aren't read again.
-    private val readStamps = HashMap<String, Pair<Long, Long>>()
+    // The text each note's info was worked out from, with the file's stamp then, so unchanged
+    // files aren't read again. Kept in the note cache too, for the next start and the background check.
+    private val readTexts = ConcurrentHashMap<String, CachedNote>()
+    // The note cache as found on disk when the folder was opened: copies to use instead of reading.
+    private var diskCache: Map<String, CachedNote> = emptyMap()
+    private var folderUri: String? = null
+    private var cacheSave: Job? = null
     // One look at the folder at a time: a pull to refresh can land during a scheduled one.
     private val scanLock = Mutex()
 
@@ -174,9 +188,13 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
                 _infos.value = emptyMap()
                 _notebookColors.value = emptyMap()
                 colorsReadFor = null
-                readStamps.clear()
+                readTexts.clear()
+                diskCache = emptyMap()
+                folderUri = uri
                 if (uri == null) {
                     _folder.value = FolderState.Needed(lost = false)
+                    FolderCheck.stop(app)
+                    NoteCacheFile.clear(app)
                     return@collectLatest
                 }
                 if (!hasAccess(uri)) {
@@ -185,7 +203,9 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
                 }
                 val opened = NoteStore(app, Uri.parse(uri))
                 store = opened
+                diskCache = NoteCacheFile.load(app, uri)
                 _folder.value = FolderState.Ready
+                FolderCheck.schedule(app, opened.reportsChanges)
                 watch(opened)
             }
         }
@@ -197,7 +217,9 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
 
     /**
      * Keeps [opened] up to date until the folder changes: looks again on every change the phone
-     * reports, every few seconds while on screen, and when asked ([refresh]). The open note is
+     * reports, every so often while on screen (every few seconds for storage that may not report
+     * changes, every half minute as a safety net for storage that does), and when asked
+     * ([refresh]). The open note is
      * checked more often, so it updates almost as soon as its file does.
      */
     private suspend fun watch(opened: NoteStore) = coroutineScope {
@@ -214,7 +236,7 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
             merge(
                 pokes,
                 watched.flatMapLatest { opened.changes(it) },
-                foreground.flatMapLatest { if (it) ticks(SCAN_EVERY_MS) else emptyFlow() },
+                foreground.flatMapLatest { if (it) ticks(if (opened.reportsChanges) SCAN_REPORTED_EVERY_MS else SCAN_EVERY_MS) else emptyFlow() },
             ).conflate().collect {
                 if (!rescan(opened)) return@collect
                 tidyLooseNotes(opened)
@@ -318,27 +340,47 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
         true
     }
 
-    /** Reads the text of every note (trash included) that's new or changed since it was last read. */
+    /**
+     * Reads the text of every note (trash included) that's new or changed since it was last read,
+     * taking it from the note cache instead when the cached copy is of the file as it is now.
+     */
     private suspend fun readInfos(opened: NoteStore, library: Library) {
         val all = library.notes + library.trash
         val ids = all.mapTo(HashSet()) { it.id }
-        val stale = all.filter { readStamps[it.id] != (it.modified to it.size) }
-        val gone = readStamps.keys.filter { it !in ids }
+        val stale = all.filter { readTexts[it.id]?.matches(it) != true }
+        val gone = readTexts.keys.filter { it !in ids }
         if (stale.isEmpty() && gone.isEmpty()) return
-        gone.forEach { readStamps.remove(it) }
+        gone.forEach { readTexts.remove(it) }
         val infos = _infos.value.filterKeys { it in ids }.toMutableMap()
         // Shown in batches, so a big folder's first cards fill in without waiting for the rest.
         stale.chunked(READ_BATCH).forEach { batch ->
             withContext(Dispatchers.IO) {
                 for (note in batch) {
-                    val text = runCatching { opened.read(note.id) }.getOrNull() ?: continue
+                    val copy = diskCache[note.id]?.takeIf { it.matches(note) }
+                    val text = copy?.text ?: runCatching { opened.read(note.id) }.getOrNull() ?: continue
                     infos[note.id] = noteInfoOf(text, note.title)
-                    readStamps[note.id] = note.modified to note.size
+                    readTexts[note.id] = copy ?: CachedNote(note.id, note.modified, note.size, text)
                 }
             }
             _infos.value = infos.toMap()
         }
         if (stale.isEmpty()) _infos.value = infos.toMap()
+        saveCacheSoon()
+    }
+
+    /** Writes the note cache a moment from now; changes come in bursts, so each call pushes it back. */
+    private fun saveCacheSoon() {
+        cacheSave?.cancel()
+        cacheSave = viewModelScope.launch {
+            delay(CACHE_SAVE_DELAY_MS)
+            saveCache()
+        }
+    }
+
+    private suspend fun saveCache() {
+        val folder = folderUri ?: return
+        if (store == null) return
+        NoteCacheFile.save(app, folder, readTexts.values.toList())
     }
 
     /** Deletes notes this phone put in the trash more than a week ago, as Google Keep does. */
@@ -357,19 +399,20 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
     /** Sets an alarm for every future reminder in the notes, and cancels alarms no note asks for any more. */
     private suspend fun syncReminders() {
         val library = _library.value ?: return
-        val infos = _infos.value
-        val zone = ZoneId.systemDefault()
-        val wanted = library.notes.mapNotNull { note ->
-            val reminder = infos[note.id]?.meta?.reminder ?: return@mapNotNull null
-            ScheduledReminder(note.id, reminder.atZone(zone).toInstant().toEpochMilli(), note.title)
-        }
-        ReminderAlarms.sync(app, wanted)
+        ReminderAlarms.sync(app, remindersOf(library.notes, _infos.value, ZoneId.systemDefault()))
     }
 
     /** Tells the view model whether the app is on screen, which is when it checks for changes. */
     fun setForeground(on: Boolean) {
         foreground.value = on
-        if (!on) viewModelScope.launch { _session.value?.save() }
+        if (!on) {
+            viewModelScope.launch {
+                _session.value?.save()
+                // Leaving the app: the cache is written now, in case Android closes it.
+                cacheSave?.cancel()
+                saveCache()
+            }
+        }
     }
 
     /** Looks at the folder now (pull to refresh). */
@@ -600,7 +643,9 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
         val others = library.notes.filter { it.id != note.id && it.id != opened }
         _library.value = library.copy(notes = others + note)
         _infos.value = _infos.value + (note.id to noteInfoOf(text, note.title))
-        readStamps[note.id] = note.modified to note.size
+        if (previousId != note.id) readTexts.remove(previousId)
+        readTexts[note.id] = CachedNote(note.id, note.modified, note.size, text)
+        saveCacheSoon()
         viewModelScope.launch {
             if (previousId != note.id) Widgets.notesMoved(app, listOf(previousId to note))
             syncReminders()
@@ -784,6 +829,8 @@ class NotesViewModel(application: Application) : AndroidViewModel(application) {
 
     private companion object {
         const val SCAN_EVERY_MS = 4_000L
+        const val SCAN_REPORTED_EVERY_MS = 30_000L
+        const val CACHE_SAVE_DELAY_MS = 2_000L
         const val CHECK_OPEN_EVERY_MS = 1_500L
         const val READ_BATCH = 40
     }

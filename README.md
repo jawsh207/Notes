@@ -109,14 +109,15 @@ reminder added on another device rings once the app has seen it. They're on the 
 Android lets the app use exact alarms (Settings → Apps → Special app access → Alarms &
 reminders); otherwise Android may hold them for a few minutes.
 
-Widgets show what's in the files: they're updated as soon as the app sees a change (including
-one it made), after a tick in a widget, and every half hour in the background while any are on
-the home screen, so notes synced in while the app is closed catch up within about that long.
-The Reminders widget lists the reminders the app found the last time it read the folder.
-
 Changes are noticed straight away on the phone's own storage, which reports them. Other storage
 providers may not, so the app also looks at the folder every few seconds while it's on screen,
 and at the open note more often.
+
+While the app is closed, a background check looks at the folder a few seconds after the phone
+reports a change (on the phone's own storage), and every half hour on any storage. It sets alarms
+for reminders added on other devices and updates widgets. Settings shows when it last ran. The
+app keeps a copy of each note's text in its own storage, so these checks, and opening the app,
+only read the notes that changed.
 
 ## Building
 

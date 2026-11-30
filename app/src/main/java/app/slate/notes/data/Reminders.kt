@@ -84,3 +84,13 @@ fun decodeTrash(line: String): TrashEntry? {
 
 /** Whether a note trashed at [trashedAt] has been there longer than [TRASH_DAYS] at [now]. */
 fun trashExpired(trashedAt: Long, now: Long): Boolean = now - trashedAt > TRASH_DAYS * 24 * 60 * 60 * 1000
+
+/**
+ * The alarms [notes] ask for: one for each note whose front matter ([infos], by note id) has a
+ * reminder, at that time in [zone]. Past ones are included; setting alarms skips them.
+ */
+fun remindersOf(notes: List<Note>, infos: Map<String, NoteInfo>, zone: java.time.ZoneId): List<ScheduledReminder> =
+    notes.mapNotNull { note ->
+        val reminder = infos[note.id]?.meta?.reminder ?: return@mapNotNull null
+        ScheduledReminder(note.id, reminder.atZone(zone).toInstant().toEpochMilli(), note.title)
+    }

@@ -27,6 +27,13 @@ class NoteStore(context: Context, private val tree: Uri) {
     /** The notes folder's own document id. */
     val rootId: String = DocumentsContract.getTreeDocumentId(tree)
 
+    /**
+     * Whether the folder is on the phone's own storage (or its SD card), which reports changes
+     * as they happen ([changes]) and is indexed by Android's media store, which the background
+     * check listens to. Other providers, such as cloud apps, may report nothing.
+     */
+    val reportsChanges: Boolean = tree.authority == PHONE_STORAGE
+
     /** The address of the file or folder [id], to open or decode it. */
     fun documentUri(id: String): Uri = DocumentsContract.buildDocumentUriUsingTree(tree, id)
 
@@ -325,5 +332,6 @@ class NoteStore(context: Context, private val tree: Uri) {
         const val CONFIG = ".config"
         const val MAX_DEPTH = 12
         const val MAX_WATCHED = 64
+        const val PHONE_STORAGE = "com.android.externalstorage.documents"
     }
 }

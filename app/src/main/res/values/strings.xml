@@ -74,6 +74,10 @@
     <string name="settings_formatted_summary">Show headings, lists and checkboxes when a note opens. Tap the pencil to edit.</string>
     <string name="settings_monospace_title">Fixed-width font</string>
     <string name="settings_monospace_summary">Write in a typewriter-style font where every letter is the same width</string>
+    <string name="settings_background_title">Background check</string>
+    <string name="settings_background_never">Looks for changes while Notes is closed, so reminders and widgets keep up. It hasn\'t run yet.</string>
+    <string name="settings_background_change">Last looked <xliff:g id="time" example="Today, 1:52 AM">%1$s</xliff:g>, after the phone reported a change</string>
+    <string name="settings_background_timer">Last looked <xliff:g id="time" example="Today, 1:52 AM">%1$s</xliff:g>, on the half-hourly check</string>
     <string name="settings_about">About</string>
     <string name="about_title">Your notes are yours</string>
     <string name="about_body">Every note is a Markdown file in your folder, named after its title, in a notebook laid out the way Folio keeps them. Pins, colours and reminders are kept in the file too. Changes from other devices and apps show up by themselves.</string>

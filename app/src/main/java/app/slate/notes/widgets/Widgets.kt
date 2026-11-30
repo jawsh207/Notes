@@ -65,8 +65,8 @@ sealed interface ShownNote {
  *
  * Widgets don't run inside the app's screens, so they read the folder themselves, the same way
  * the app does. They're refreshed whenever the app sees a change, after a tick in a widget,
- * and every half hour in the background ([WidgetRefreshWorker]) for changes synced in while the
- * app is closed.
+ * and by the background check ([app.slate.notes.background.FolderCheck]) for changes synced in
+ * while the app is closed.
  */
 object Widgets {
     /** A number in each widget's own state, changed to make it read its note again. */
@@ -118,9 +118,6 @@ object Widgets {
     /** The ids of the placed widgets of the kind [receiver] is for. */
     private fun placed(context: Context, receiver: Class<*>): IntArray =
         AppWidgetManager.getInstance(context)?.getAppWidgetIds(ComponentName(context, receiver)) ?: IntArray(0)
-
-    /** Whether any widget that reads the folder is on a home screen, so the background refresh is needed. */
-    fun anyPlaced(context: Context): Boolean = dataWidgets().any { (_, receiver) -> placed(context, receiver).isNotEmpty() }
 
     /** Forgets which notes removed widgets showed. */
     suspend fun forgetRemoved(context: Context) {
