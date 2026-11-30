@@ -211,4 +211,22 @@
         <item quantity="one"><xliff:g id="count" example="1">%1$d</xliff:g> item</item>
         <item quantity="other"><xliff:g id="count" example="5">%1$d</xliff:g> items</item>
     </plurals>
+
+    <!-- Sample content in the widget previews in the widget picker -->
+    <string name="widget_preview_list_title">Shopping</string>
+    <string name="widget_preview_list_1">Milk</string>
+    <string name="widget_preview_list_2">Eggs</string>
+    <string name="widget_preview_list_3">Bread</string>
+    <string name="widget_preview_list_4">Coffee</string>
+    <string name="widget_preview_note_title">Weekend</string>
+    <string name="widget_preview_note_1">Farmers market on Saturday morning</string>
+    <string name="widget_preview_note_2">• Pick up flowers</string>
+    <string name="widget_preview_note_3">• Call Sam about dinner</string>
+    <string name="widget_preview_note_4">• Return library books</string>
+    <string name="widget_preview_reminder_1">Dentist</string>
+    <string name="widget_preview_reminder_1_when">Today, 4:30 PM</string>
+    <string name="widget_preview_reminder_2">Pay rent</string>
+    <string name="widget_preview_reminder_2_when">Tomorrow, 9:00 AM</string>
+    <string name="widget_preview_reminder_3">Call Mom</string>
+    <string name="widget_preview_reminder_3_when">Sun 6 Dec, 7:00 PM</string>
 </resources>

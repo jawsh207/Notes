@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the List widget looks like, for the widget picker: a sample shopping list. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_preview_background"
+    android:orientation="vertical"
+    android:paddingHorizontal="14dp"
+    android:paddingVertical="12dp">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="6dp"
+        android:maxLines="1"
+        android:text="@string/widget_preview_list_title"
+        android:textColor="@color/widget_preview_text"
+        android:textSize="16sp"
+        android:textStyle="bold" />
+
+    <CheckBox
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:buttonTint="@color/widget_preview_accent"
+        android:checked="false"
+        android:clickable="false"
+        android:maxLines="1"
+        android:text="@string/widget_preview_list_1"
+        android:textColor="@color/widget_preview_text"
+        android:textSize="14sp" />
+    <CheckBox
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:buttonTint="@color/widget_preview_accent"
+        android:checked="false"
+        android:clickable="false"
+        android:maxLines="1"
+        android:text="@string/widget_preview_list_2"
+        android:textColor="@color/widget_preview_text"
+        android:textSize="14sp" />
+    <CheckBox
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:buttonTint="@color/widget_preview_accent"
+        android:checked="false"
+        android:clickable="false"
+        android:maxLines="1"
+        android:text="@string/widget_preview_list_3"
+        android:textColor="@color/widget_preview_text"
+        android:textSize="14sp" />
+    <CheckBox
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:buttonTint="@color/widget_preview_accent"
+        android:checked="true"
+        android:clickable="false"
+        android:maxLines="1"
+        android:text="@string/widget_preview_list_4"
+        android:textColor="@color/widget_preview_text_quiet"
+        android:textSize="14sp" />
+</LinearLayout>

@@ -88,6 +88,10 @@ way the app does:
 - **New note** has two buttons, New note and New list, which open the app on a fresh note or list
   in Unsorted. Small, they're icons only.
 
+In the widget picker, each widget shows a preview: a sample list, note, reminders or buttons,
+drawn in the phone's wallpaper colours (dark ones in dark mode) and scaled to the widget's size.
+The previews are fixed layouts, so they look the same whatever is in the folder.
+
 Placing a List or Note widget opens a page listing the notes (or only the lists) by notebook,
 pinned first, to pick one. The app remembers each widget's note by its file and its place in the
 folder, so it still finds the note after the app renames it, moves it to another notebook,
@@ -211,6 +215,7 @@ back to Unsorted.
 | Telling Android about each kind of widget; starting and stopping the background refresh | `widgets/WidgetReceivers.kt` |
 | The half-hourly background refresh of widgets | `widgets/WidgetRefreshWorker.kt` |
 | A widget's note: following renames and moves, the lines a note widget shows, ticking one item in the file, the reminders the widget lists | `data/Widgets.kt` |
+| The widget previews in the widget picker, with their colours | `app/src/main/res/layout/widget_preview_*.xml`, `app/src/main/res/values/widget_preview_colors.xml` |
 | The long-press shortcuts, and each widget's size and description in the widget picker | `app/src/main/res/xml/shortcuts.xml`, `app/src/main/res/xml/widget_*.xml` |
 | Deciding what to do when the open note's file changes | `data/Sync.kt` |
 | Reading Markdown for the formatted view, card previews and ticking checkboxes | `data/Markdown.kt` |
