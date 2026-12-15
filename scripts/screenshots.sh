@@ -232,6 +232,8 @@ adb shell "chown -R media_rw:media_rw /data/media/0/Documents && find /data/medi
 adb shell ls -R "$NOTES" | head -30
 
 adb install "$APK" || { echo "::error::Couldn't install the APK."; exit 1; }
+# Gesture navigation, as on a phone set up today.
+adb shell cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.gestural
 grant_all "$PKG"
 adb shell am start -W -n "$PKG/.MainActivity" > /dev/null
 sleep 6
@@ -257,6 +259,7 @@ shot notes
 if tap Lists; then sleep 3; shot lists; fi
 if tap Organize; then sleep 3; shot organize; fi
 tap Notes && sleep 3
+tap Recipes && sleep 3   # the notebook chip, so the note is on screen
 if tap "Lemon pasta"; then
   sleep 3
   hide_keyboard
@@ -264,6 +267,7 @@ if tap "Lemon pasta"; then
   adb shell input keyevent KEYCODE_BACK
   sleep 2
 fi
+tap All && sleep 2
 if tap "Packing for the coast"; then
   sleep 3
   hide_keyboard
