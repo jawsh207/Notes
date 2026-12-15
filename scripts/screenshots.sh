@@ -222,8 +222,13 @@ Network: *Pinecone*
 The router is behind the bookshelf.
 MD
 
-adb shell mkdir -p "$NOTES"
-adb push "$SRC/." "$NOTES/" > /dev/null || echo "::warning::Couldn't copy the notes."
+# Shared storage won't let the shell create documents, so they're written underneath it with
+# root, owned as Android's own storage files are.
+adb root > /dev/null 2>&1; sleep 3; adb wait-for-device
+DATA=/data/media/0/Documents/Notes
+adb shell mkdir -p "$DATA"
+adb push "$SRC/." "$DATA/" > /dev/null || echo "::warning::Couldn't copy the notes."
+adb shell "chown -R media_rw:media_rw /data/media/0/Documents && find /data/media/0/Documents -type d -exec chmod 0771 {} + && find $DATA -type f -exec chmod 0660 {} +"
 adb shell ls -R "$NOTES" | head -30
 
 adb install "$APK" || { echo "::error::Couldn't install the APK."; exit 1; }
