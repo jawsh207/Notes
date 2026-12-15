@@ -5,14 +5,15 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- The page, with its top-right corner cut off for the fold. -->
+    <!-- The page, with its top-right corner cut off for the fold. The lines are drawn the opposite
+         way round to the page, which is what makes them holes. Don't use fillType="evenOdd"
+         instead: Zapstore ignores it and fills the holes in. -->
     <path
         android:fillColor="#FFFFFF"
-        android:fillType="evenOdd"
         android:pathData="M40,32 L60,32 L72,44 L72,72 Q72,76 68,76 L40,76 Q36,76 36,72 L36,36 Q36,32 40,32 Z
-            M43,50 L65,50 L65,53.5 L43,53.5 Z
-            M43,58 L65,58 L65,61.5 L43,61.5 Z
-            M43,66 L57,66 L57,69.5 L43,69.5 Z" />
+            M43,50 L43,53.5 L65,53.5 L65,50 Z
+            M43,58 L43,61.5 L65,61.5 L65,58 Z
+            M43,66 L43,69.5 L57,69.5 L57,66 Z" />
     <!-- The fold. -->
     <path
         android:fillColor="#FFFFFF"
