@@ -249,6 +249,7 @@ back to Unsorted.
 | Opening a note from a reminder notification or widget; New note and New list from a shortcut or widget | `MainActivity.kt` |
 | Which note each widget shows, reading it, following it when the app renames or moves it, refreshing widgets, and the taps that open the app | `widgets/Widgets.kt` |
 | The widgets' shared look: panel, title row, messages | `widgets/WidgetParts.kt` |
+| Publishing on Zapstore, by hand from the Actions tab: the store listing, the publish and claim workflows, and the one file they add to Zapstore's publishing tool | `zapstore.yaml`, `.github/workflows/zapstore-publish.yml`, `.github/workflows/zapstore-claim.yml`, `.github/zapstore/ci_proof_signer.go` |
 | Telling Android about each kind of widget | `widgets/WidgetReceivers.kt` |
 | The background check: on a reported change and every half hour, reading changed notes, setting alarms, refreshing widgets | `background/FolderCheck.kt` |
 | The note cache: its format, and keeping it on disk | `data/NoteCache.kt`, `data/NoteCacheFile.kt` |

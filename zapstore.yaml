@@ -1,0 +1,24 @@
+# The Zapstore listing (zapstore.dev). New releases come from this repository's GitHub releases:
+# Zapstore reads each release's notes and its signed notes-release.apk. The icon and name come
+# from the APK. See README › Zapstore.
+repository: https://github.com/jawsh207/Notes
+release_filter: '^v[0-9]+\.[0-9]+\.[0-9]+$'
+match: '^notes-release\.apk$'
+
+summary: Notes as plain Markdown files in a folder you choose, with no account or cloud
+description: |
+  A note-taking app for Android 12 and up where you own your notes. Every note is an ordinary
+  Markdown file in a folder on your phone, so you can copy it, back it up or sync it with any
+  tool you like.
+
+  - **Notebooks**, pinned notes, colours, checklists, pictures and reminders, kept inside the
+    files themselves.
+  - **Notes and Lists** tabs as a grid of cards or a list, and an **Organize** tab with your
+    notebooks, reminders and the trash.
+  - **Live updates**: changes synced in from another device show up by themselves, and it asks
+    before overwriting anything.
+  - Markdown formatting as you read, search, and home screen widgets.
+  - No storage permission: it can only see the folder you pick.
+license: Apache-2.0
+website: https://github.com/jawsh207/Notes
+tags: [notes, markdown, checklists, offline, material-you]
