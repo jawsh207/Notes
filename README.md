@@ -15,6 +15,14 @@ app reads and writes plain Markdown (`.md`) files in a folder on your phone that
   Flex, a grid of cards, spring animations. It shares its look with
   [Contacts](https://github.com/jawsh207/Contacts) and [Dialtone](https://github.com/jawsh207/dialtone).
 
+## Screenshots
+
+<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="200" alt="Notes, with pinned notes first"> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="200" alt="A note, formatted"> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" width="200" alt="A checklist">
+
+<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" width="200" alt="Lists"> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5.png" width="200" alt="Organize: notebooks, reminders and the trash"> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6.png" width="200" alt="Dark theme">
+
+Taken on an emulator by the Screenshots workflow (`.github/workflows/screenshots.yml`).
+
 ## Using it
 
 On first launch, pick (or create) a folder with the system folder picker. The app asks for no
