@@ -263,6 +263,7 @@ tap Recipes && sleep 3   # the notebook chip, so the note is on screen
 if tap "Lemon pasta"; then
   sleep 3
   hide_keyboard
+  tap "Show formatted" && sleep 2   # the eye button: the note as it reads, not its Markdown
   shot note
   adb shell input keyevent KEYCODE_BACK
   sleep 2
