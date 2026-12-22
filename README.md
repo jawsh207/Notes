@@ -1,6 +1,6 @@
 # Notes
 
-A note-taking app for Android where you own your notes. There's no account and no cloud: the
+A note-taking app for Android 16 and up where you own your notes. There's no account and no cloud: the
 app reads and writes plain Markdown (`.md`) files in a folder on your phone that you choose.
 
 - **Your files, your way.** Every note is an ordinary text file named after its title. Copy the

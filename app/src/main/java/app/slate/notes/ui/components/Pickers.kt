@@ -113,14 +113,14 @@ private fun Swatch(color: NoteColor, selected: Boolean, onClick: () -> Unit) {
 /**
  * Setting a reminder: Keep's quick choices (later today, tomorrow morning, next week), or a day
  * and time picked on calendars and clocks, or removing it. Asks to show notifications the first
- * time a reminder is set, as Android 13 and later require.
+ * time a reminder is set, as Android requires.
  */
 @Composable
 fun ReminderDialog(current: LocalDateTime?, onSet: (LocalDateTime?) -> Unit, onDismiss: () -> Unit) {
     val context = LocalContext.current
     val askNotifications = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
     val set: (LocalDateTime?) -> Unit = { time ->
-        if (time != null && android.os.Build.VERSION.SDK_INT >= 33 &&
+        if (time != null &&
             context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) {
             askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)

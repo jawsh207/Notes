@@ -56,7 +56,7 @@ class ReminderReceiver : BroadcastReceiver() {
             .setContentIntent(tap)
             .setAutoCancel(true)
             .build()
-        // Without notification access (Android 13+ asks), this is refused; there's nowhere else to show it.
+        // Without notification access, this is refused; there's nowhere else to show it.
         runCatching { manager.notify(id.hashCode(), notification) }
     }
 
