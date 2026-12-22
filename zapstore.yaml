@@ -7,7 +7,7 @@ match: '^notes-release\.apk$'
 
 summary: Notes as plain Markdown files in a folder you choose, with no account or cloud
 description: |
-  A note-taking app for Android 12 and up where you own your notes. Every note is an ordinary
+  A note-taking app for Android 16 and up where you own your notes. Every note is an ordinary
   Markdown file in a folder on your phone, so you can copy it, back it up or sync it with any
   tool you like.
 
