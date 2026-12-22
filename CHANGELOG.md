@@ -2,6 +2,10 @@
 
 What's new in each release of Notes. The newest is at the top.
 
+## 0.2.5
+
+- Notes now needs Android 16 or later. On older versions, the one you have keeps working but gets no more updates.
+
 ## 0.2.4
 
 Look
