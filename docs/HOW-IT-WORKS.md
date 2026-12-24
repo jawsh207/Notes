@@ -249,7 +249,7 @@ back to Unsorted.
 | Opening a note from a reminder notification or widget; New note and New list from a shortcut or widget | `MainActivity.kt` |
 | Which note each widget shows, reading it, following it when the app renames or moves it, refreshing widgets, and the taps that open the app | `widgets/Widgets.kt` |
 | The widgets' shared look: panel, title row, messages | `widgets/WidgetParts.kt` |
-| Publishing on Zapstore, by hand from the Actions tab: the store listing, the publish and claim workflows, and the one file they add to Zapstore's publishing tool | `zapstore.yaml`, `.github/workflows/zapstore-publish.yml`, `.github/workflows/zapstore-claim.yml`, `.github/zapstore/ci_proof_signer.go` |
+| Publishing on Zapstore, by hand from the Actions tab: the store listing, the publish and claim workflows, and the added file and patch they build into Zapstore's publishing tool | `zapstore.yaml`, `.github/workflows/zapstore-publish.yml`, `.github/workflows/zapstore-claim.yml`, `.github/zapstore/ci_proof_signer.go`, `.github/zapstore/zsp-signer.patch` |
 | Store screenshots, taken by hand from the Actions tab: builds the app, walks through its screens on an emulator with made-up notes and pushes the pictures to the `screenshots` branch; the chosen ones are kept for the README and the Zapstore listing | `.github/workflows/screenshots.yml`, `scripts/screenshots.sh`, `fastlane/metadata/android/en-US/images/phoneScreenshots/` |
 | Telling Android about each kind of widget | `widgets/WidgetReceivers.kt` |
 | The background check: on a reported change and every half hour, reading changed notes, setting alarms, refreshing widgets | `background/FolderCheck.kt` |
